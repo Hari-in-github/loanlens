@@ -80,20 +80,34 @@ changes are real.
 Built with the **Google Agent Development Kit** on **Gemini 4**, served on **Cloud Run**.
 
 ```mermaid
-flowchart LR
-    U(["📄 Loan terms + statement<br/>PDF · locked PDF · photo"]) --> R
-    subgraph ADK["Google ADK · SequentialAgent"]
-      R["📖 read<br/>LoopAgent: reads again<br/>if nothing came back"] --> RB["📷 reader_b<br/>photos only: a second,<br/>independent reading"]
-      RB --> P["🧮 prepare · code<br/>checks values in the text,<br/>checks the statement adds up,<br/>removes the bank's figures"]
-      P --> S["🔎 rate_search<br/>Google Search<br/>RBI repo history"]
-      S --> RR["🗂️ rate_record"] --> RT["✔️ rates · code<br/>used only with sources"]
-      RT --> A["⚙️ calc_a<br/>writes + runs Python"]
-      RT --> B["⚙️ calc_b<br/>independent auditor"]
-      A --> C["⚖️ compare · code<br/>to the paisa"]
-      B --> C
-      C --> E["💬 explainer<br/>your language +<br/>letter in English"]
+flowchart TD
+    U(["Loan terms + statement<br/>PDF, locked PDF or photo"])
+    U --> R
+
+    subgraph READ["1 · Read"]
+      R["read: LoopAgent<br/>reads again if nothing came back"]
+      R --> RB["reader_b: photos only<br/>a second, independent reading"]
+      RB --> P["prepare: code<br/>checks values in the text, checks the<br/>statement adds up, removes the bank's figures"]
     end
-    E --> O(["📊 Verdict · instalments · fees<br/>RBI rates · report PDF"])
+
+    subgraph RATES["2 · Published rates"]
+      S["rate_search: Google Search<br/>RBI repo rate history"]
+      S --> RR["rate_record"]
+      RR --> RT["rates: code<br/>used only with sources"]
+    end
+
+    subgraph CALC["3 · Work out, twice"]
+      A["calc_a<br/>writes and runs Python"]
+      B["calc_b<br/>independent auditor"]
+    end
+
+    P --> S
+    RT --> A
+    RT --> B
+    A --> C["4 · compare: code<br/>to the paisa"]
+    B --> C
+    C --> E["5 · explainer<br/>your language, letter in English"]
+    E --> O(["Verdict, instalments, fees,<br/>RBI rates and a PDF report"])
 ```
 
 <details>
