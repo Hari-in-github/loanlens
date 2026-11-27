@@ -10,7 +10,8 @@ import uvicorn
 import fake_gemini
 from loanlens import agent, pipeline
 
-pipeline.make_agent = lambda: agent.build_root_agent(fake_gemini.FakeLlm(), fake_gemini.FakeLlm())
+DELAY = float(os.environ.get("FAKE_DELAY", "4"))
+pipeline.make_agent = lambda: agent.build_root_agent(fake_gemini.FakeLlm(delay=DELAY), fake_gemini.FakeLlm(delay=DELAY))
 
 from app import app  # noqa: E402
 

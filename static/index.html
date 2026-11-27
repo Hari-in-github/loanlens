@@ -3,104 +3,196 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LoanLens</title>
+<meta name="color-scheme" content="light dark">
+<title>LoanLens · Check your loan statement</title>
+<meta name="description" content="Check whether your bank charged the interest your loan agreement promised.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232F5BEA'/%3E%3Ccircle cx='14' cy='14' r='6.5' fill='none' stroke='white' stroke-width='2.6'/%3E%3Cpath d='M19 19l6 6' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap top-row">
-    <div class="brand"><span class="logo">◎</span> LoanLens</div>
-    <div class="by">Gemini 4 · Google ADK agents · Cloud Run</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-lens" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 15l5.5 5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4m0 0l-4 4m4-4l4 4M5 15v3a2 2 0 002 2h10a2 2 0 002-2v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z M14 3v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v11a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3l9-16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5L8 5.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15L6 16zM10 20a2 2 0 004 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar" aria-label="LoanLens">
+    <a class="brand" href="#new" data-nav="new" aria-label="LoanLens, new check">
+      <span class="brand-mark"><svg><use href="#i-lens"/></svg></span>
+      <span class="brand-text"><b>LoanLens</b><small>Check your loan statement</small></span>
+    </a>
+    <button type="button" class="btn btn-primary btn-block side-new" data-nav="new"><svg><use href="#i-plus"/></svg>New check</button>
+    <nav class="side-nav" aria-label="Main">
+      <button type="button" class="nav-item" data-nav="new"><svg><use href="#i-upload"/></svg>New check</button>
+      <button type="button" class="nav-item" data-nav="how"><svg><use href="#i-info"/></svg>How it works</button>
+    </nav>
+    <div class="side-section">
+      <p class="side-label">Your checks</p>
+      <ul class="check-list" id="check-list"><li class="check-empty">No checks yet</li></ul>
+    </div>
+    <div class="side-foot"><span class="side-badge">Powered by Google Gemini</span></div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-title">
+        <p class="crumb" id="crumb">LoanLens</p>
+        <h1 id="page-title">New check</h1>
+      </div>
+      <div class="topbar-actions" id="topbar-actions"></div>
+    </header>
+
+    <main class="content" id="content">
+      <!-- New check -->
+      <section class="view" data-view="new" aria-labelledby="page-title">
+        <div class="new-grid">
+          <form class="card upload-card" id="form" novalidate>
+            <div class="card-head">
+              <h2>Upload your loan documents</h2>
+              <p>Your loan agreement or Key Fact Statement, and your repayment statement.</p>
+            </div>
+            <label class="dropzone" id="drop">
+              <input type="file" id="files" multiple accept="application/pdf,image/png,image/jpeg,image/webp">
+              <span class="dz-icon"><svg><use href="#i-upload"/></svg></span>
+              <span class="dz-title">Drag files here or <u>browse</u></span>
+              <span class="dz-sub">PDF or a photo · up to 5 files</span>
+            </label>
+            <ul class="file-list" id="file-list" aria-live="polite"></ul>
+            <div class="field">
+              <label for="language">Explain the result in</label>
+              <select id="language">
+                <option value="English">English</option><option value="Hindi">हिन्दी · Hindi</option>
+                <option value="Tamil">தமிழ் · Tamil</option><option value="Telugu">తెలుగు · Telugu</option>
+                <option value="Kannada">ಕನ್ನಡ · Kannada</option><option value="Malayalam">മലയാളം · Malayalam</option>
+                <option value="Marathi">मराठी · Marathi</option><option value="Bengali">বাংলা · Bengali</option>
+                <option value="Gujarati">ગુજરાતી · Gujarati</option>
+              </select>
+            </div>
+            <div class="form-error" id="form-error" role="alert" hidden></div>
+            <button type="submit" class="btn btn-primary btn-block" id="check">Check my loan</button>
+            <p class="fine"><svg class="inline-ico"><use href="#i-shield"/></svg> Your files are used only for this check and are never stored.</p>
+          </form>
+
+          <div class="side-cards">
+            <article class="card sample-card">
+              <div class="sample-top">
+                <span class="tag">Example</span>
+                <h2>Try an example home loan</h2>
+                <p>₹30 lakh at 9.00% for 20 years. The bank announced a rate cut to 8.50% from July. Did it actually apply it?</p>
+              </div>
+              <ul class="doc-links">
+                <li><a href="/demo/key_fact_statement.pdf" target="_blank"><svg><use href="#i-doc"/></svg><span>Key Fact Statement<small>PDF · 1 page</small></span></a></li>
+                <li><a href="/demo/loan_statement.pdf" target="_blank"><svg><use href="#i-doc"/></svg><span>Loan statement<small>PDF · 10 instalments</small></span></a></li>
+              </ul>
+              <button type="button" class="btn btn-secondary btn-block" id="demo"><svg><use href="#i-play"/></svg>Check the example</button>
+            </article>
+
+            <article class="card agents-card">
+              <h2>What happens next</h2>
+              <ol class="agent-steps">
+                <li><span class="a-ico"><svg><use href="#i-doc"/></svg></span><div><b>We read your documents</b><p>Your loan terms and every instalment, exactly as printed</p></div></li>
+                <li><span class="a-ico"><svg><use href="#i-calc"/></svg></span><div><b>We work out every instalment</b><p>From your loan terms alone, twice, independently</p></div></li>
+                <li><span class="a-ico"><svg><use href="#i-shield"/></svg></span><div><b>We compare with the bank</b><p>Every figure, to the paisa</p></div></li>
+                <li><span class="a-ico"><svg><use href="#i-globe"/></svg></span><div><b>We explain it to you</b><p>In your language, with a letter you can send</p></div></li>
+              </ol>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- One check -->
+      <section class="view" data-view="check" hidden aria-labelledby="page-title">
+        <div class="card status-card" id="status-card" aria-live="polite">
+          <div class="status-top">
+            <span class="status-ico" id="status-ico"></span>
+            <div class="status-text"><b id="status-title"></b><span id="status-sub"></span></div>
+            <span class="status-time" id="status-time"></span>
+          </div>
+          <div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+          <ol class="mini-steps" id="mini-steps">
+            <li data-stage="read">Read</li><li data-stage="calculate">Work out</li><li data-stage="compare">Compare</li><li data-stage="explain">Explain</li>
+          </ol>
+        </div>
+
+        <div class="alert alert-error" id="error" role="alert" hidden>
+          <svg><use href="#i-alert"/></svg>
+          <div><b id="error-title">We couldn’t finish this check</b><p id="error-text"></p>
+            <details class="error-details"><summary>Details for support</summary><code id="error-detail"></code></details></div>
+        </div>
+
+        <div id="verdict-slot"></div>
+        <div class="kpis" id="kpis"></div>
+
+        <div class="check-grid">
+          <div class="card tabs-card">
+            <div class="tablist" role="tablist" aria-label="Check details" id="tablist">
+              <button type="button" role="tab" id="tab-schedule" aria-selected="true">Instalments</button>
+              <button type="button" role="tab" id="tab-explain" aria-selected="false" tabindex="-1">What this means</button>
+              <button type="button" role="tab" id="tab-letter" aria-selected="false" tabindex="-1">Letter to your bank</button>
+              <button type="button" role="tab" id="tab-terms" aria-selected="false" tabindex="-1">Loan terms</button>
+            </div>
+            <div role="tabpanel" aria-labelledby="tab-schedule" tabindex="0"><div class="panel" id="panel-schedule"></div></div>
+            <div role="tabpanel" aria-labelledby="tab-explain" hidden><div class="panel" id="panel-explain"></div></div>
+            <div role="tabpanel" aria-labelledby="tab-letter" hidden><div class="panel" id="panel-letter"></div></div>
+            <div role="tabpanel" aria-labelledby="tab-terms" hidden><div class="panel" id="panel-terms"></div></div>
+          </div>
+          <aside class="rail">
+            <div class="card rail-card" id="loan-card"></div>
+            <div id="notice-card"></div>
+          </aside>
+        </div>
+        <p class="fine center">Every figure is calculated from your documents, never guessed. The explanation and the letter are
+          written by AI from those figures. This is not financial or legal advice.</p>
+      </section>
+
+      <!-- How it works -->
+      <section class="view" data-view="how" hidden aria-labelledby="page-title">
+        <div class="how-intro card">
+          <h2>We check your bank’s arithmetic, so you don’t have to</h2>
+          <p>Your loan agreement says how your interest is worked out. Your statement shows what the bank actually charged.
+            LoanLens puts the two side by side and tells you, to the paisa, where they don’t agree.</p>
+        </div>
+        <div class="how-grid">
+          <article class="card feature"><span class="feature-ico"><svg><use href="#i-doc"/></svg></span><span class="kind">Step 1</span>
+            <h3>We read your documents</h3><p>We copy your loan terms and every instalment exactly as printed, and note the page
+            each one is on. Where the file allows it, we confirm each value is really in your document.</p></article>
+          <article class="card feature"><span class="feature-ico"><svg><use href="#i-calc"/></svg></span><span class="kind">Step 2</span>
+            <h3>We work out every instalment</h3><p>From your loan terms alone, without looking at the bank’s figures, we work
+            out what each instalment should have been. We do it twice, independently, so one slip can’t mislead you.</p></article>
+          <article class="card feature"><span class="feature-ico"><svg><use href="#i-shield"/></svg></span><span class="kind">Step 3</span>
+            <h3>We compare with the bank</h3><p>Every rate, interest charge, principal and balance is compared to the paisa. We
+            only call something wrong when both of our calculations agree on it.</p></article>
+          <article class="card feature"><span class="feature-ico"><svg><use href="#i-globe"/></svg></span><span class="kind">Step 4</span>
+            <h3>We explain it to you</h3><p>In plain words, in your language, with what to do next and a letter you can send
+            to your bank’s grievance officer.</p></article>
+        </div>
+        <div class="card limits">
+          <h3>Good to know</h3>
+          <p>LoanLens checks the arithmetic against the documents you give it. It doesn’t know about anything that isn’t in
+            them, so read the loan terms it used (under “Loan terms”) to be sure they are the ones that apply to you. Your
+            files are used only for your check and are never stored.</p>
+        </div>
+      </section>
+    </main>
   </div>
-</header>
-
-<main class="wrap">
-  <section class="hero">
-    <p class="eyebrow">Check your bank’s loan math</p>
-    <h1>Is your bank charging you the interest your loan agreement says?</h1>
-    <p class="lede">Upload your Key Fact Statement and your loan statement. Gemini reads them, two independent
-      calculations rebuild every instalment, and code compares them with the bank’s figures.</p>
-  </section>
-
-  <section class="card start" id="start">
-    <form id="form">
-      <label class="drop" id="drop">
-        <input type="file" id="files" name="files" multiple accept="application/pdf,image/png,image/jpeg,image/webp">
-        <span class="drop-title">Drop your loan documents here, or choose files</span>
-        <span class="drop-sub">Key Fact Statement or loan agreement, and the repayment statement. PDF or a photo.</span>
-        <span class="drop-list" id="file-list"></span>
-      </label>
-      <div class="controls">
-        <label class="lang">Explain in
-          <select id="language">
-            <option>English</option><option>Hindi</option><option>Tamil</option><option>Telugu</option>
-            <option>Kannada</option><option>Malayalam</option><option>Marathi</option><option>Bengali</option>
-            <option>Gujarati</option>
-          </select>
-        </label>
-        <button type="submit" class="btn primary" id="check">Check my loan</button>
-        <button type="button" class="btn" id="demo">Try the demo loan</button>
-      </div>
-      <p class="fine">Demo documents: <a href="/demo/key_fact_statement.pdf" target="_blank">Key Fact Statement</a> ·
-        <a href="/demo/loan_statement.pdf" target="_blank">Loan statement</a> (synthetic). Files are sent to the
-        Gemini API for this check only and are not stored.</p>
-    </form>
-  </section>
-
-  <section class="steps hidden" id="steps">
-    <div class="step" data-stage="read"><span class="dot"></span><div><b>Read</b><p>The reader agent copies every term and figure with its page; code checks each against the file</p></div></div>
-    <div class="step" data-stage="calculate"><span class="dot"></span><div><b>Recalculate twice</b><p>Two agents, in parallel, each write and run their own Python program, never shown the bank’s figures</p></div></div>
-    <div class="step" data-stage="compare"><span class="dot"></span><div><b>Compare</b><p>Code compares every instalment, to the paisa</p></div></div>
-    <div class="step" data-stage="explain"><span class="dot"></span><div><b>Explain</b><p>The explainer agent writes the result in your language and drafts a letter</p></div></div>
-  </section>
-
-  <section class="error hidden" id="error"></section>
-
-  <section class="hidden" id="result">
-    <div class="verdict" id="verdict"></div>
-
-    <div class="card">
-      <h2>Instalment by instalment</h2>
-      <p class="muted">The bank’s figure against the figure both independent calculations agree on.</p>
-      <div class="table-wrap"><table class="sched" id="sched"></table></div>
-    </div>
-
-    <div class="card" id="words-card">
-      <div class="tabs">
-        <button class="tab active" data-tab="explanation">What this means</button>
-        <button class="tab" data-tab="letter">Letter to the bank</button>
-      </div>
-      <div class="tab-body" id="tab-explanation"></div>
-      <div class="tab-body hidden" id="tab-letter">
-        <pre id="letter"></pre>
-        <button class="btn small" id="copy-letter">Copy letter</button>
-      </div>
-      <p class="fine">Written by Gemini from the figures above. The figures themselves come from code.</p>
-    </div>
-
-    <details class="card">
-      <summary>What Gemini read</summary>
-      <div id="terms"></div>
-    </details>
-
-    <details class="card">
-      <summary>The two programs Gemini wrote and ran</summary>
-      <div id="calcs"></div>
-    </details>
-
-    <details class="card">
-      <summary>The agents’ Gemini calls</summary>
-      <div id="calls"></div>
-    </details>
-  </section>
-</main>
-
-<footer class="wrap foot">
-  LoanLens checks arithmetic against the documents you give it. It is not financial or legal advice.
-  A calculation that reads a term the same wrong way as the bank would match it: read the terms it used.
-</footer>
+</div>
 <script src="/app.js"></script>
 </body>
 </html>

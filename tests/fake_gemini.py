@@ -6,6 +6,7 @@ It never calls the network.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import sys
@@ -84,10 +85,13 @@ def _result(output: str, ok: bool = True) -> types.Part:
 class FakeLlm(BaseLlm):
     model: str = "gemini-fake"
     disagree_on: int | None = None
+    delay: float = 0  # seconds per call, so the fake server shows the screen building up
     requests: dict[str, list[Any]] = Field(default_factory=dict)
 
     async def generate_content_async(self, llm_request: LlmRequest, stream: bool = False
                                      ) -> AsyncGenerator[LlmResponse, None]:
+        if self.delay:
+            await asyncio.sleep(self.delay)
         system = _system(llm_request)
         if "You read loan documents" in system:
             job, parts = "reader", [types.Part(text=json.dumps(read_reply()))]

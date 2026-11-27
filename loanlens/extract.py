@@ -82,8 +82,9 @@ SCHEMA: dict[str, Any] = {
 
 SYSTEM = """You read loan documents for a borrower who wants to check their bank's calculations.
 Copy every value exactly as it is printed (same digits, commas, currency marks and date format) and give
-the page it is on. A repayment statement lists its instalments as rows of a table: copy every row, each as
-one entry of "instalments", with each column's value. Do not calculate, correct, convert or summarise any figure. If a value cannot be read
+the page it is on. Among the loan terms, include who the parties are (the lender's name as printed on the
+documents, the borrower's name) and the loan account number. A repayment statement lists its instalments
+as rows of a table: copy every row, each as one entry of "instalments", with each column's value. Do not calculate, correct, convert or summarise any figure. If a value cannot be read
 with certainty, leave it out and say so under "unreadable"."""
 
 # The statement's own computed figures. They are the bank's results, so they are kept away from the

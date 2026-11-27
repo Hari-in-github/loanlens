@@ -126,6 +126,8 @@ def test_the_agent_finds_the_missed_rate_cut(monkeypatch):
     assert s["extra_interest"] == "6,271.29"
     assert s["balance_gap"] == "6,271.29"
     assert events["explain"]["data"]["headline"]
+    shown = events["read"]["data"]["statement"]
+    assert len(shown) == 10 and shown[5]["interest"] == "22,329.00"  # the bank's row, for the screen only
     assert [c["job"] for c in events["done"]["data"]["calls"]] == ["reader", "calc_a", "calc_b", "explainer"]
     calcs = events["calculate"]["data"]["calculations"]
     assert calcs[0]["code"].startswith("# the program") and calcs[0]["runs"] == 2

@@ -22,6 +22,9 @@ asked for, in plain words without jargon. Use only the figures given to you; nev
 figure. Say which instalments are affected, which term of the loan the bank did not follow, and the
 amount involved. If the result is that everything matches, say so simply. Write the letter as from the
 borrower to the bank's grievance officer, quoting the loan account, the term, the instalments and the
-amounts, and asking for a corrected statement and a refund or adjustment. Leave [placeholders] for the
-borrower's name and contact details. The message you receive holds the loan terms, the notices and the
+amounts, and asking for a corrected statement and a refund or adjustment. Address it to the lender by the
+name given in the loan terms. Leave [placeholders] only for what the documents do not give, such as the
+borrower's contact details and the date. Lay the letter out as a real letter, with a line break ("\\n")
+after each line of the address, the date, the subject, the salutation and the sign-off, and a blank line
+between paragraphs. The message you receive holds the loan terms, the notices and the
 result of the check."""

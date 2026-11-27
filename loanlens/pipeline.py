@@ -21,6 +21,14 @@ LLM_AGENTS = ("reader", "calc_a", "calc_b", "explainer")
 make_agent: Callable[[], BaseAgent] = loan_agent.build_root_agent
 
 
+def _printed_row(row: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {"n": row.get("n")}
+    for key in ("due_date", "rate_pct", "interest", "principal", "closing_balance"):
+        cell = row.get(key)
+        out[key] = cell.get("value") if isinstance(cell, dict) else None
+    return out
+
+
 async def run(documents: list[extract.Document], language: str) -> AsyncIterator[dict[str, Any]]:
     service = InMemorySessionService()
     runner = Runner(app_name=APP, agent=make_agent(), session_service=service)
@@ -60,7 +68,9 @@ async def run(documents: list[extract.Document], language: str) -> AsyncIterator
                 yield {"stage": "read", "status": "done", "data": {
                     "loan_terms": data["loan_terms"], "notices": data["notices"],
                     "instalments": len(data["instalments"]), "unreadable": data.get("unreadable", []),
-                    "text_layer": data["text_layer"]}}
+                    "text_layer": data["text_layer"],
+                    # the statement as printed, for the screen only: the calculations never receive these
+                    "statement": [_printed_row(r) for r in data["instalments"]]}}
                 started["calc_a"] = started["calc_b"] = now
                 stage = "calculate"
                 yield {"stage": "calculate", "status": "running",
