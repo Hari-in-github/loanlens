@@ -10,20 +10,29 @@ import pytest
 from google.genai import types
 
 import fake_gemini
-from loanlens import agent, calculate, compare, extract, pipeline
+from loanlens import agent, calculate, compare, extract, pipeline, rates
 from loanlens.money import parse_amount, rupees
 from loanlens.settings import LoanLensError
 
+md = fake_gemini.md
 DEMO = os.path.join(fake_gemini.ROOT, "demo")
 
 
-def demo_docs() -> list[extract.Document]:
-    docs = []
-    for name in ("key_fact_statement.pdf", "loan_statement.pdf"):
+def docs(sample: str = "home") -> list[extract.Document]:
+    s = md.SAMPLES[sample]
+    out = []
+    for name in (s.kfs_file, s.statement_file):
         with open(os.path.join(DEMO, name), "rb") as fh:
-            docs.append(extract.Document(name, "application/pdf", fh.read()))
-    return docs
+            out.append(extract.Document(name, "application/pdf", fh.read()))
+    return out
 
+
+def overcharge(sample: str) -> Decimal:
+    s = md.SAMPLES[sample]
+    return sum((w["interest"] - r["interest"] for r, w in zip(md.schedule(s, True), md.schedule(s, False))), Decimal("0"))
+
+
+# ---------------------------------------------------------------- the pieces
 
 @pytest.mark.parametrize("text,expected", [
     ("Rs. 30,00,000.00", Decimal("3000000.00")),
@@ -45,19 +54,26 @@ def test_rupees_indian_grouping():
     assert rupees(Decimal("512")) == "512.00"
 
 
-def test_the_demo_has_one_planted_error():
-    md = fake_gemini.md
-    right, wrong = md.schedule(True), md.schedule(False)
-    assert [r["interest"] for r in right[:5]] == [w["interest"] for w in wrong[:5]]
-    assert all(w["interest"] > r["interest"] for r, w in zip(right[5:], wrong[5:]))
+def test_the_samples_carry_the_planted_errors():
+    home_right, home_wrong = md.schedule(md.HOME, True), md.schedule(md.HOME, False)
+    assert [r["rate"] for r in home_right] == [Decimal(x) for x in
+                                              ("9.25", "9.25", "9.00", "9.00", "8.75", "8.75", "8.25", "8.25", "8.25", "8.25", "8.25")]
+    assert all(w["rate"] == Decimal("9.25") for w in home_wrong)  # the cuts were never passed on
+    pr, pw = md.schedule(md.PERSONAL, True), md.schedule(md.PERSONAL, False)
+    assert all(w["interest"] > r["interest"] for r, w in zip(pr, pw))  # a 360-day year every month
+    assert [c.allowed for c in md.PERSONAL.charges] == [md.FEE_WITH_GST, Decimal("0.00"), Decimal("0.00")]
 
 
 def test_calculation_input_leaves_out_the_bank_figures():
-    data = extract.calculation_input(fake_gemini.read_reply())
+    read = fake_gemini.read_reply("personal")
+    extract.number_rows(read)
+    data = extract.calculation_input(read)
     text = json.dumps(data)
-    for figure in extract.bank_figures(fake_gemini.read_reply()):
+    for figure in extract.bank_figures(read):
         assert figure not in text
-    assert set(data["instalments"][0]) == {"n", "due_date", "paid_on", "amount_paid"}
+    assert set(data["instalments"][0]) == {"n", "kind", "description", "due_date", "paid_on", "amount_paid"}
+    assert data["charges"][1] == {"k": 2, "date": "10-Apr-2025", "description": "Processing fee (incl. GST)"}
+    assert "11,800.00" in extract.bank_figures(read)  # what the bank charged is withheld too
 
 
 def test_figures_come_from_the_last_good_run_only():
@@ -86,11 +102,11 @@ def test_compare_statuses():
 
 
 def test_values_are_checked_against_the_text_layer():
-    data = extract.verify(fake_gemini.read_reply(), demo_docs())
+    data = extract.verify(fake_gemini.read_reply("home"), docs("home"))
     found = {t["name"]: t["found_in_file"] for t in data["loan_terms"]}
     assert found["Sanctioned loan amount"] is True
     assert found["Invented term"] is False
-    assert data["instalments"][9]["closing_balance"]["found_in_file"] is True
+    assert data["instalments"][-1]["closing_balance"]["found_in_file"] is True
 
 
 def test_the_guard_refuses_files_and_bank_figures():
@@ -106,60 +122,99 @@ def test_the_guard_refuses_files_and_bank_figures():
         agent.guard_calculation_input(ctx, pdf)
 
 
-def run_agent(monkeypatch, fake: fake_gemini.FakeLlm) -> dict[str, dict]:
-    monkeypatch.setattr(pipeline, "make_agent", lambda: agent.build_root_agent(fake, fake))
+def test_published_rates_are_used_only_with_sources_and_clean_values():
+    record = fake_gemini.rate_record("home")
+    used = rates.settle(record, [{"title": "rbi.org.in", "uri": "https://rbi.org.in/x"}])
+    assert used["used"] and [c["new_rate"] for c in used["changes"]] == ["6.25", "6.00", "5.50"]
+    assert rates.for_calculation(used)["benchmark"] == "RBI policy repo rate"
+    unsourced = rates.settle(record, [])
+    assert not unsourced["used"] and "couldn’t confirm" in unsourced["reason"]
+    assert rates.for_calculation(unsourced) is None
+    bad = dict(record, changes=record["changes"] + [{"announced_on": "June 2025", "new_rate": "5.5"}])
+    assert not rates.settle(bad, [{"title": "x", "uri": "u"}])["used"]
+    assert not rates.settle(fake_gemini.rate_record("personal"), [])["applies"]
+
+
+# ---------------------------------------------------------------- the whole agent, with the fake model
+
+def run_agent(monkeypatch, fake: fake_gemini.FakeLlm, sample: str = "home") -> dict[str, dict]:
+    monkeypatch.setattr(pipeline, "make_agent", lambda documents: agent.build_root_agent(fake, fake))
 
     async def collect():
-        return [e async for e in pipeline.run(demo_docs(), "Hindi")]
+        return [e async for e in pipeline.run(docs(sample), "Hindi")]
 
     return {e["stage"]: e for e in asyncio.run(collect()) if e["status"] != "running"}
 
 
-def test_the_agent_finds_the_missed_rate_cut(monkeypatch):
-    fake = fake_gemini.FakeLlm()
-    events = run_agent(monkeypatch, fake)
+def test_the_agent_finds_the_unannounced_rate_cuts(monkeypatch):
+    events = run_agent(monkeypatch, fake_gemini.FakeLlm(sample="home"))
     assert "error" not in events, events.get("error")
+    r = events["rates"]["data"]
+    assert r["applies"] and r["used"] and r["sources"][0]["uri"] == "https://rbi.org.in/x"
     s = events["compare"]["data"]["summary"]
-    assert s["verdict"] == "differences"
-    assert s["rows_with_difference"] == [6, 7, 8, 9, 10]
-    assert s["first_difference_date"] == "05-Jul-2026"
-    assert s["extra_interest"] == "6,271.29"
-    assert s["balance_gap"] == "6,271.29"
-    assert events["explain"]["data"]["headline"]
+    assert s["verdict"] == "differences" and s["interest_direction"] == "over"
+    assert s["rows_with_difference"] == list(range(3, 12))  # from the March instalment
+    assert s["extra_interest"] == rupees(overcharge("home"))
+    assert s["total_over"] == rupees(overcharge("home")) and s["charges_over"] == "0.00"
+    assert [c["job"] for c in events["done"]["data"]["calls"]] == ["reader", "rate_search", "rate_record",
+                                                                  "calc_a", "calc_b", "explainer"]
     shown = events["read"]["data"]["statement"]
-    assert len(shown) == 10 and shown[5]["interest"] == "22,329.00"  # the bank's row, for the screen only
-    assert [c["job"] for c in events["done"]["data"]["calls"]] == ["reader", "calc_a", "calc_b", "explainer"]
-    calcs = events["calculate"]["data"]["calculations"]
-    assert calcs[0]["code"].startswith("# the program") and calcs[0]["runs"] == 2
+    assert len(shown) == 11 and shown[0]["interest"] == md.inr(md.schedule(md.HOME, False)[0]["interest"])
+
+
+def test_the_agent_finds_the_day_count_and_the_charges(monkeypatch):
+    events = run_agent(monkeypatch, fake_gemini.FakeLlm(sample="personal"), "personal")
+    assert "error" not in events, events.get("error")
+    assert not events["rates"]["data"]["applies"]
+    s = events["compare"]["data"]["summary"]
+    assert s["rows_with_difference"] == list(range(1, 9))
+    assert s["charges_with_difference"] == [2, 3]
+    assert s["charges_over"] == "12,390.00"
+    assert s["total_over"] == rupees(overcharge("personal") + Decimal("12390.00"))
+    charges = events["compare"]["data"]["charges"]
+    assert [c["status"] for c in charges] == ["match", "difference", "difference"]
+    assert charges[1]["allowed"] == "0.00" and "once" in charges[1]["reason"]
+    assert len(events["read"]["data"]["charges"]) == 3
 
 
 def test_what_each_agent_was_shown(monkeypatch):
-    fake = fake_gemini.FakeLlm()
+    fake = fake_gemini.FakeLlm(sample="home")
     run_agent(monkeypatch, fake)
-    banned = extract.bank_figures(fake_gemini.read_reply())
+    read = fake_gemini.read_reply("home")
+    banned = extract.bank_figures(read)
     assert fake_gemini.request_has_files(fake.requests["reader"][0])
-    for job in ("calc_a", "calc_b"):
+    for job in ("rate_search", "calc_a", "calc_b"):
         req = fake.requests[job][0]
         text = fake_gemini.request_text(req)
         assert not fake_gemini.request_has_files(req)
         assert not any(b in text for b in banned)
-        assert "05-Jul-2026" in text  # it does get the instalments' dates
-        assert "Monthly reducing balance" not in text  # never the other calculation's work
+        assert "05-Mar-2025" in text  # it does get the instalments' dates
+    for job in ("calc_a", "calc_b"):
+        text = fake_gemini.request_text(fake.requests[job][0])
+        assert '"RBI policy repo rate"' in text and '"2025-06-06"' in text  # the published history, sourced
+        assert "Worked out each instalment" not in text  # never the other calculation's work
     explainer = fake.requests["explainer"][0]
     assert not fake_gemini.request_has_files(explainer)
-    assert "6,271.29" in fake_gemini.request_text(explainer)
-    assert "Write in Hindi." in fake_gemini._system(explainer)
+    assert rupees(overcharge("home")) in fake_gemini.request_text(explainer)
+    system = fake_gemini._system(explainer)
+    assert "next steps in Hindi" in system and "Write the letter in English." in system
+
+
+def test_an_unsourced_search_is_not_used(monkeypatch):
+    fake = fake_gemini.FakeLlm(sample="home", searched=False)
+    events = run_agent(monkeypatch, fake)
+    assert events["rates"]["data"]["applies"] and not events["rates"]["data"]["used"]
+    assert '"public_benchmark": null' in fake_gemini.request_text(fake.requests["calc_a"][0])
 
 
 def test_a_disagreement_between_calculations_is_not_settled(monkeypatch):
-    events = run_agent(monkeypatch, fake_gemini.FakeLlm(disagree_on=7))
+    events = run_agent(monkeypatch, fake_gemini.FakeLlm(sample="home", disagree_on=7))
     row7 = events["compare"]["data"]["rows"][6]["cells"]["interest"]
     assert row7["status"] == "unconfirmed" and row7["ours"] is None
     assert row7["first"] != row7["second"]
     summary = events["compare"]["data"]["summary"]
     assert summary["counts"]["unconfirmed"] == 1
-    md = fake_gemini.md
-    right, wrong = md.schedule(True), md.schedule(False)
+    right, wrong = md.schedule(md.HOME, True), md.schedule(md.HOME, False)
     expected = sum((w["interest"] - r["interest"] for r, w in zip(right, wrong) if r["n"] != 7), Decimal("0"))
     assert summary["extra_interest"] == rupees(expected)  # row 7's interest is left out, not settled
 

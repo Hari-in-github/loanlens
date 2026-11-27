@@ -24,6 +24,8 @@ _load_dotenv()
 
 MODEL = os.environ.get("LOANLENS_MODEL", "gemini-4-hydrogen")
 CHECK_MODEL = os.environ.get("LOANLENS_CHECK_MODEL", MODEL)
+# A check usually takes one to two minutes; past this it is stopped and the borrower is told.
+CHECK_SECONDS = int(os.environ.get("LOANLENS_CHECK_SECONDS", "300"))
 
 
 def key_set() -> bool:

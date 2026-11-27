@@ -9,7 +9,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py ./
 COPY loanlens ./loanlens
 COPY static ./static
-COPY demo/key_fact_statement.pdf demo/loan_statement.pdf ./demo/
+COPY demo/*.pdf ./demo/
 
 RUN useradd --create-home loanlens
 USER loanlens

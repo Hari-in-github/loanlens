@@ -223,7 +223,9 @@ select { font: inherit; padding: 10px 12px; border-radius: var(--radius-sm); bor
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes pulse { 50% { opacity: .35; } }
 @keyframes shimmer { to { background-position: -200% 0; } }
-@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+/* Entrances move a few pixels and never change opacity: content is readable even when the browser has not run
+   the animation (a background tab, a paused page), and nothing is ever stuck invisible. */
+@keyframes rise { from { transform: translateY(6px); } }
 .spinner { display: inline-block; width: 18px; height: 18px; flex: none; border-radius: 50%; border: 2.5px solid var(--brand-soft); border-top-color: var(--brand); animation: spin .9s linear infinite; }
 .sk { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--surface-2) 0%, var(--border) 50%, var(--surface-2) 100%);
   background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
@@ -253,6 +255,71 @@ select { font: inherit; padding: 10px 12px; border-radius: var(--radius-sm); bor
 .notice-card b svg { width: 16px; height: 16px; }
 .notice-card p { margin: 0; font-size: 13.5px; color: var(--text-2); }
 .pill-wait { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+.sub-head { margin: 22px 0 10px; font-size: 15px; }
+.row-kind { display: block; font-size: 11.5px; font-weight: 600; color: var(--brand-strong); }
+
+/* ---------------------------------------------------------------- the report: hidden on screen, the only thing printed */
+.report { display: none; }
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #FFFFFF; --surface: #FFFFFF; --surface-2: #F6F7FA; --border: #D9DEE7; --border-strong: #C4CCD9;
+    --text: #0F1B33; --text-2: #3A465E; --muted: #5F6B85; --brand: #2F5BEA; --brand-strong: #1F43C4; --brand-soft: #EAF0FF;
+    --ok: #0C7A54; --ok-soft: #E4F5EC; --bad: #B93A0B; --bad-soft: #FFF1E7; --bad-border: #F6C9A8; --info-soft: #EEF2FF;
+  }
+  @page { size: A4; margin: 14mm 12mm; }
+  body { background: #fff; font-size: 11.5px; }
+  .app { display: none !important; }
+  .report { display: block; }
+  .report * { animation: none !important; box-shadow: none !important; }
+  .report h2 { font-size: 15px; margin: 18px 0 8px; break-after: avoid; }
+  .rep-head { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 2px solid var(--brand); }
+  .rep-head h1 { margin: 0; font-size: 20px; }
+  .rep-head p { margin: 2px 0 0; color: var(--muted); }
+  .rep-head .brand-mark { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .report .verdict, .report .consistency, .report .kpi, .report .pill, .report tr.diff td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .report .verdict, .report .consistency { margin-bottom: 10px; break-inside: avoid; }
+  .report .kpis { grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  .report .kpi { padding: 8px 10px; break-inside: avoid; }
+  .report .kpi .value { font-size: 18px; }
+  .rep-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; align-items: start; }
+  .report .rep-two .facts { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .rep-two .rail-card { padding: 10px; break-inside: avoid; }
+  .report .facts { grid-template-columns: 1fr 1fr; }
+  .report .table-scroll { overflow: visible; }
+  .report .data-table { font-size: 10.5px; }
+  .report .data-table th, .report .data-table td { padding: 5px 7px; }
+  .report tr { break-inside: avoid; }
+  .report .panel-note { font-size: 10.5px; }
+  .report .explain p { max-width: none; }
+  .rep-letter { break-before: page; }
+  .report .letter { box-shadow: none; border: 1px solid var(--border); padding: 24px 28px; max-width: none; }
+  .rep-foot { margin-top: 18px; padding-top: 8px; border-top: 1px solid var(--border); color: var(--muted); font-size: 10px; }
+}
+.consistency { display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--radius); background: var(--surface);
+  border: 1px solid var(--bad-border); box-shadow: inset 4px 0 0 var(--bad); }
+.consistency > svg { color: var(--bad); margin-top: 2px; }
+.consistency b { font-size: 15px; }
+.consistency ul { margin: 6px 0; padding-left: 18px; font-size: 13.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.consistency p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.charge-name { white-space: normal !important; min-width: 220px; }
+.rates-note { margin: 0 0 10px; font-size: 13px; color: var(--text-2); }
+.rate-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rate-steps li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-radius: 8px; background: var(--surface-2); font-size: 13.5px; }
+.rate-steps li.change { background: var(--info-soft); }
+.rate-steps li.change b { color: var(--brand-strong); }
+.rates-src { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+.rates-src a { color: var(--muted); }
+.pw { margin: 14px 0 0; font-size: 14px; }
+.pw summary { cursor: pointer; color: var(--text-2); font-weight: 600; }
+.pw .field { margin: 10px 0 0; }
+.pw input { font: inherit; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); }
+.pw small { color: var(--muted); font-size: 12px; }
+.samples { display: grid; gap: 12px; margin-top: 10px; }
+.sample { padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.sample h3 { margin: 0 0 4px; font-size: 15px; }
+.sample p { margin: 0 0 8px; color: var(--text-2); font-size: 13.5px; }
+.sample-links { font-size: 12.5px; margin-bottom: 10px; color: var(--muted); }
 .reveal .pill, .reveal .cell-ours, .reveal .cell-gap { animation: rise .4s ease-out both; animation-delay: calc(var(--i, 0) * 110ms); }
 .error-details { margin-top: 8px; font-size: 12.5px; }
 .error-details summary { cursor: pointer; }
@@ -282,6 +349,7 @@ select { font: inherit; padding: 10px 12px; border-radius: var(--radius-sm); bor
 .kpi .label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .kpi .value { font-family: "Plus Jakarta Sans", sans-serif; font-size: 26px; font-weight: 800; margin: 2px 0; font-variant-numeric: tabular-nums; }
 .kpi .value small { font-size: 15px; font-weight: 600; color: var(--muted); }
+.kpi .value .word { display: block; font-size: 19px; line-height: 1.6; color: var(--text-2); }
 .kpi .sub { font-size: 12.5px; color: var(--text-2); }
 .kpi.bad .value { color: var(--bad); }
 .kpi.ok .value { color: var(--ok); }
