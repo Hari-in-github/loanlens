@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoanLens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <div class="brand"><span class="logo">◎</span> LoanLens</div>
+    <div class="by">Gemini 4 · Google ADK agents · Cloud Run</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Check your bank’s loan math</p>
+    <h1>Is your bank charging you the interest your loan agreement says?</h1>
+    <p class="lede">Upload your Key Fact Statement and your loan statement. Gemini reads them, two independent
+      calculations rebuild every instalment, and code compares them with the bank’s figures.</p>
+  </section>
+
+  <section class="card start" id="start">
+    <form id="form">
+      <label class="drop" id="drop">
+        <input type="file" id="files" name="files" multiple accept="application/pdf,image/png,image/jpeg,image/webp">
+        <span class="drop-title">Drop your loan documents here, or choose files</span>
+        <span class="drop-sub">Key Fact Statement or loan agreement, and the repayment statement. PDF or a photo.</span>
+        <span class="drop-list" id="file-list"></span>
+      </label>
+      <div class="controls">
+        <label class="lang">Explain in
+          <select id="language">
+            <option>English</option><option>Hindi</option><option>Tamil</option><option>Telugu</option>
+            <option>Kannada</option><option>Malayalam</option><option>Marathi</option><option>Bengali</option>
+            <option>Gujarati</option>
+          </select>
+        </label>
+        <button type="submit" class="btn primary" id="check">Check my loan</button>
+        <button type="button" class="btn" id="demo">Try the demo loan</button>
+      </div>
+      <p class="fine">Demo documents: <a href="/demo/key_fact_statement.pdf" target="_blank">Key Fact Statement</a> ·
+        <a href="/demo/loan_statement.pdf" target="_blank">Loan statement</a> (synthetic). Files are sent to the
+        Gemini API for this check only and are not stored.</p>
+    </form>
+  </section>
+
+  <section class="steps hidden" id="steps">
+    <div class="step" data-stage="read"><span class="dot"></span><div><b>Read</b><p>The reader agent copies every term and figure with its page; code checks each against the file</p></div></div>
+    <div class="step" data-stage="calculate"><span class="dot"></span><div><b>Recalculate twice</b><p>Two agents, in parallel, each write and run their own Python program, never shown the bank’s figures</p></div></div>
+    <div class="step" data-stage="compare"><span class="dot"></span><div><b>Compare</b><p>Code compares every instalment, to the paisa</p></div></div>
+    <div class="step" data-stage="explain"><span class="dot"></span><div><b>Explain</b><p>The explainer agent writes the result in your language and drafts a letter</p></div></div>
+  </section>
+
+  <section class="error hidden" id="error"></section>
+
+  <section class="hidden" id="result">
+    <div class="verdict" id="verdict"></div>
+
+    <div class="card">
+      <h2>Instalment by instalment</h2>
+      <p class="muted">The bank’s figure against the figure both independent calculations agree on.</p>
+      <div class="table-wrap"><table class="sched" id="sched"></table></div>
+    </div>
+
+    <div class="card" id="words-card">
+      <div class="tabs">
+        <button class="tab active" data-tab="explanation">What this means</button>
+        <button class="tab" data-tab="letter">Letter to the bank</button>
+      </div>
+      <div class="tab-body" id="tab-explanation"></div>
+      <div class="tab-body hidden" id="tab-letter">
+        <pre id="letter"></pre>
+        <button class="btn small" id="copy-letter">Copy letter</button>
+      </div>
+      <p class="fine">Written by Gemini from the figures above. The figures themselves come from code.</p>
+    </div>
+
+    <details class="card">
+      <summary>What Gemini read</summary>
+      <div id="terms"></div>
+    </details>
+
+    <details class="card">
+      <summary>The two programs Gemini wrote and ran</summary>
+      <div id="calcs"></div>
+    </details>
+
+    <details class="card">
+      <summary>The agents’ Gemini calls</summary>
+      <div id="calls"></div>
+    </details>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  LoanLens checks arithmetic against the documents you give it. It is not financial or legal advice.
+  A calculation that reads a term the same wrong way as the bank would match it: read the terms it used.
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>
